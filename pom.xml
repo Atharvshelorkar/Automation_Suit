@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.example</groupId>
+    <artifactId>Automation_Suit</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Playwright and test versions -->
+        <playwright.version>1.44.0</playwright.version>
+        <junit.jupiter.version>5.14.2</junit.jupiter.version>
+        <maven.surefire.plugin.version>3.0.0-M7</maven.surefire.plugin.version>
+        <!-- Cucumber version -->
+        <cucumber.version>7.34.3</cucumber.version>
+    </properties>
+
+    <dependencies>
+        <!-- Playwright for Java -->
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>${playwright.version}</version>
+        </dependency>
+
+        <!-- JUnit 5 for tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Cucumber dependencies for JUnit Platform -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- TestNG -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-testng</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Surefire plugin to run JUnit 5 tests (and Cucumber on JUnit Platform) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.plugin.version}</version>
+                <configuration>
+                    <!-- Ensure JUnit Platform is used -->
+                    <useModulePath>false</useModulePath>
+                    <!-- Run tests using JUnit Platform (JUnit 5) -->
+                    <providers>
+                        <provider>
+                            <name>junit-platform</name>
+                        </provider>
+                    </providers>
+                    <!-- Set Cucumber plugins to generate JSON and HTML reports -->
+                    <systemPropertyVariables>
+                        <!--
+                          Generates:
+                          - target/cucumber.json (for downstream reporting tools)
+                          - target/cucumber.html (Cucumber HTML report)
+                          - pretty output to console
+                        -->
+                        <cucumber.plugin>json:target/cucumber.json,html:target/cucumber.html,pretty</cucumber.plugin>
+                    </systemPropertyVariables>
+                    <!-- Prevent Playwright from downloading browsers during test runs. -->
+                    <!-- Browsers must be installed manually or system browsers will be used. -->
+                    <environmentVariables>
+                        <PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD>true</PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD>
+                        <USE_EXISTING_BROWSER>true</USE_EXISTING_BROWSER>
+                        <BROWSER_CHANNEL>chrome</BROWSER_CHANNEL>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+
+            <!-- Generate enhanced Cucumber report (includes screenshots saved in target/screenshots) -->
+            <plugin>
+                <groupId>net.masterthought</groupId>
+                <artifactId>cucumber-reporting</artifactId>
+                <version>5.7.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-cucumber-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <projectName>${project.artifactId}</projectName>
+                            <outputDirectory>${project.build.directory}/cucumber-report</outputDirectory>
+                            <jsonFiles>
+                                <param>${project.build.directory}/cucumber.json</param>
+                            </jsonFiles>
+                            <includeScreenshots>true</includeScreenshots>
+                            <screenShotsDirectory>${project.build.directory}/screenshots</screenShotsDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
